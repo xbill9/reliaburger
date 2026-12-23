@@ -20,7 +20,8 @@ ports, paths and teardown as Phase 1 below. QEMU 11.1.4 came from apt
 (`qemu-system-x86 qemu-utils ovmf`, `--no-install-recommends`). `sysctl` is
 not on the user's `PATH`, so set io_uring through `/proc` (see "After a reboot").
 
-**Phase 1 — `laptop` on the low-end laptop.** One Lima VM on that laptop, built with
+**Phase 1 — `laptop` on the low-end laptop, `samsung` (running, built 2026-12-23).**
+Debian sid; QEMU 11.1.4 + OVMF from apt as on `yoga9i`. One Lima VM on that laptop, built with
 `relish setup --quickstart --nodes 1 --profile lite`. The laptop is low-end
 (7.5 GiB RAM), so keep it to one 1 GiB node. The lite profile leaves about
 450 MiB for workloads: demo apps fit, a database does not.
@@ -35,8 +36,13 @@ not on the user's `PATH`, so set io_uring through `/proc` (see "After a reboot")
 the user to choose between existing Linux machines over SSH
 (`relish setup --ssh user@host,... -o json`) and spare machines
 reinstalled over the network (`relish netboot` + `relish machines claim`,
-which erase each machine's largest disk). The low-end laptop is 192.168.50.85 on
-`wlo1`.
+which erase each machine's largest disk).
+
+Address machines by hostname, not IP. The router (192.168.50.1, the DNS server
+DHCP hands out) registers each DHCP client's hostname, so the bare name tracks
+the current lease: `dig +short @192.168.50.1 samsung`. No `.lan`/`.local`
+suffix. The low-end laptop is `samsung`, on Wi-Fi (`wlo1`), so its IP changes
+(was .85, then .197).
 
 ## After a reboot
 
