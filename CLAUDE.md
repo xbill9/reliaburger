@@ -11,7 +11,16 @@ https://reliaburger.com/agents (also `relish agent guide`, and
 
 ## Clusters
 
-**Phase 1 — `laptop` (running).** One Lima VM on this laptop, built with
+Two machines each run their own one-node cluster named `laptop`, on the same
+ports. Run `hostname` first to know which one you are on.
+
+**`yoga9i` — test cluster (running, built 2026-12-22).** Debian sid, 15.7 GiB RAM,
+192.168.50.125 (wired) and 192.168.50.12 (`wlp0s20f3`). Same build command,
+ports, paths and teardown as Phase 1 below. QEMU 11.1.4 came from apt
+(`qemu-system-x86 qemu-utils ovmf`, `--no-install-recommends`). `sysctl` is
+not on the user's `PATH`, so set io_uring through `/proc` (see "After a reboot").
+
+**Phase 1 — `laptop` on the low-end laptop.** One Lima VM on that laptop, built with
 `relish setup --quickstart --nodes 1 --profile lite`. The laptop is low-end
 (7.5 GiB RAM), so keep it to one 1 GiB node. The lite profile leaves about
 450 MiB for workloads: demo apps fit, a database does not.
@@ -26,7 +35,7 @@ https://reliaburger.com/agents (also `relish agent guide`, and
 the user to choose between existing Linux machines over SSH
 (`relish setup --ssh user@host,... -o json`) and spare machines
 reinstalled over the network (`relish netboot` + `relish machines claim`,
-which erase each machine's largest disk). This laptop is 192.168.50.85 on
+which erase each machine's largest disk). The low-end laptop is 192.168.50.85 on
 `wlo1`.
 
 ## After a reboot
@@ -39,6 +48,9 @@ sudo sysctl -w kernel.io_uring_disabled=1   # lost on reboot unless saved in /et
 relish local start --name laptop
 relish status                                # demo app takes ~10 s after start
 ```
+
+On `yoga9i`, replace the first line with
+`echo 1 | sudo tee /proc/sys/kernel/io_uring_disabled`.
 
 Persistent fix, not yet applied (the user's call):
 `echo 'kernel.io_uring_disabled = 1' | sudo tee /etc/sysctl.d/90-io-uring.conf`
